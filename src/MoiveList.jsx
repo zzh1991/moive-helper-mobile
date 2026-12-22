@@ -176,6 +176,8 @@ class MovieList extends React.Component {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         width: '100%',
+                        boxSizing: 'border-box',
+                        minWidth: 0,
                         background: 'linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%)',
                         borderRadius: '8px',
                         padding: '12px 16px',
@@ -186,6 +188,7 @@ class MovieList extends React.Component {
                           display: 'flex',
                           alignItems: 'flex-start',
                           flex: 1,
+                          minWidth: 0,
                           overflow: 'hidden',
                           marginRight: '12px'
                         }}>
@@ -202,11 +205,13 @@ class MovieList extends React.Component {
                             href={movie.url}
                             target="_blank"
                             rel="noreferrer"
+                            title={movie.title}
                             style={{
                               color: '#1a1a2e',
                               fontWeight: 600,
                               fontSize: '16px',
                               flex: 1,
+                              minWidth: 0,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
