@@ -251,8 +251,17 @@ class MovieList extends React.Component {
                       <div style={{ marginBottom: '8px' }}>
                         <strong>演员：</strong>{Array.isArray(movie.casts) ? movie.casts.join(' / ') : movie.casts}
                       </div>
-                      <div>
+                      <div style={{ marginBottom: '8px' }}>
                         <strong>国家：</strong>{Array.isArray(movie.country) ? movie.country.join(' / ') : movie.country}
+                      </div>
+                      <div style={{ marginBottom: '8px' }}>
+                        <strong>类型：</strong>{Array.isArray(movie.genres) ? movie.genres.join(' / ') : movie.genres}
+                      </div>
+                      <div>
+                        <strong>简介：</strong>
+                        <span style={{ lineHeight: 1.6, color: '#333' }}>
+                          {movie.summary || '暂无简介'}
+                        </span>
                       </div>
                     </div>
                   </Collapse.Panel>

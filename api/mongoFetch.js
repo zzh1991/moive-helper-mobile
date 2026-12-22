@@ -1,17 +1,17 @@
-const { PrismaClient } = require('@prisma/client')
+const { PrismaClient } = require('@prisma/client');
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient();
 
 async function main() {
-  const allFilms = await prisma.film_list.findMany({
+  const allFilms = await prisma.movie_list.findMany({
     where: {
-      movieType: 'RECENT',
+      movie_type: 'RECENT',
     },
     orderBy: {
       rating: 'desc',
     },
-  })
-  console.log(allFilms)
+  });
+  console.log(allFilms);
 }
 
 // main()

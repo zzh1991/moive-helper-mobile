@@ -1,90 +1,78 @@
-const axios = require('axios');
-const htmlparser2 = require("htmlparser2");
-const CSSselect = require("css-select");
+const { PrismaClient } = require('@prisma/client');
 
-const { PrismaClient } = require('@prisma/client')
+const prisma = new PrismaClient();
 
-const prisma = new PrismaClient()
-
-const url = 'https://movie.douban.com/cinema/nowplaying/hangzhou/';
-
-const getMovies = async() => {
-  const filmList = []
-  try {
-    const data = await axios.get(url, {
-      responseType: 'text'
-    });
-    const dom = htmlparser2.parseDocument(data.data);
-    const nowplaying = CSSselect.selectOne('#nowplaying', dom);
-    const list = CSSselect.selectAll('.list-item', nowplaying);
-    list.forEach(element => {
-      const attr = element.attribs;
-      filmList.push({
-        moiveId: Number(attr.id),
-        title: attr['data-title'],
-        rating: parseFloat(attr['data-score']),
-        movieYear: Number(attr['data-release']),
-        country: attr['data-region'].split(' '),
-        directors: attr['data-director'].split(' '),
-        casts: attr['data-actors'].split('/'),
-        url: `https://movie.douban.com/subject/${attr.id}`,
-        imageLarge: getImageUrl(element),
-      });
-    });
-
-    filmList.sort((a, b) => {
-      if (a.rating > b.rating) {
-        return -1;
-      }
-      return 1;
-    });
-
-  } catch (error) {
-    console.error(error);
+const splitList = (value) => {
+  if (!value) {
+    return [];
   }
-  return filmList;
-}
+  return value
+    .split(/[,，/]/)
+    .map((item) => item.trim())
+    .filter(Boolean);
+};
 
-const getImageUrl = (element) => {
-  const imgs = CSSselect.selectAll('img', element);
-  return imgs[0].attribs.src;
-}
+const formatMovie = (movie) => ({
+  id: movie.id.toString(),
+  moiveId: Number(movie.movie_id),
+  title: movie.title,
+  rating: movie.rating === null || movie.rating === undefined ? 0 : Number(movie.rating),
+  movieYear: movie.movie_year,
+  country: splitList(movie.countries),
+  directors: splitList(movie.directors),
+  casts: splitList(movie.casts),
+  genres: splitList(movie.genres),
+  url: movie.url,
+  imageLarge: movie.image_large,
+  summary: movie.summary || '',
+  movieType: movie.movie_type,
+  gmtCreated: movie.update_time,
+  gmtModified: movie.update_time,
+});
 
-const getRecentMovies = async() => {
-  const allFilms = await prisma.film_list.findMany({
+const getRecentMovies = async () => {
+  const films = await prisma.movie_list.findMany({
     where: {
-      movieType: 'RECENT',
+      movie_type: 'RECENT',
     },
-    orderBy: [{
-      movieYear: 'desc',
-    }, {
-      rating: 'desc',
-    }],
+    orderBy: [
+      {
+        movie_year: 'desc',
+      },
+      {
+        rating: 'desc',
+      },
+    ],
     select: {
       id: true,
-      moiveId: true,
+      movie_id: true,
       title: true,
       rating: true,
-      movieYear: true,
-      country: true,
+      movie_year: true,
+      countries: true,
       directors: true,
       casts: true,
+      genres: true,
       url: true,
-      imageLarge: true,
+      image_large: true,
       summary: true,
-      movieType: true,
-      gmtCreated: true,
-      gmtModified: true,
-    }
+      movie_type: true,
+      update_time: true,
+    },
   });
-  await prisma.$disconnect();
-  return allFilms;
-}
+  return films.map(formatMovie);
+};
 
 export default async function handler(request, response) {
-  const filmList = await getRecentMovies();
-  response.setHeader('Access-Control-Allow-Origin', '*');
-  return response.status(200).json({
-    body: filmList,
-  });
+  try {
+    const filmList = await getRecentMovies();
+    response.setHeader('Access-Control-Allow-Origin', '*');
+    return response.status(200).json({
+      body: filmList,
+    });
+  } catch (error) {
+    console.error(error);
+    response.setHeader('Access-Control-Allow-Origin', '*');
+    return response.status(500).json({ error: 'Failed to fetch movies' });
+  }
 }
