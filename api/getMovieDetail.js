@@ -1,18 +1,18 @@
 const axios = require('axios');
-const htmlparser2 = require("htmlparser2");
-const CSSselect = require("css-select");
-const { PrismaClient } = require('@prisma/client')
+const htmlparser2 = require('htmlparser2');
+const CSSselect = require('css-select');
+const { PrismaClient } = require('@prisma/client');
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient();
 
-const getMovieDetail = async(movieId) => {
+const getMovieDetail = async (movieId) => {
   const data = await axios.get(`https://movie.douban.com/subject/${movieId}`, {
-    responseType: 'text'
+    responseType: 'text',
   });
   const dom = htmlparser2.parseDocument(data.data);
   const summaryElement = CSSselect.selectOne('#link-report-intra', dom);
-  const spanList = CSSselect.selectOne("span", summaryElement);
-  const children  = spanList.children;
+  const spanList = CSSselect.selectOne('span', summaryElement);
+  const children = spanList.children;
 
   let summary = '';
   for (const item of children) {
@@ -22,29 +22,30 @@ const getMovieDetail = async(movieId) => {
     summary = summary.concat(item.data.replace(/^\s\s*/, '').replace(/\s\s*$/, ''));
   }
   if (summary === '') {
-    return
+    return;
   }
-  // console.log(summary)
-  const updateMovieSummary = await prisma.film_list.update({
+
+  await prisma.movie_list.update({
     where: {
-      moiveId: Number(movieId),
+      movie_id: BigInt(movieId),
     },
     data: {
       summary: summary,
-      movieType: 'RECENT',
+      movie_type: 'RECENT',
     },
-  })
-  await prisma.$disconnect();
-  // console.log(summary)
+  });
   return summary;
-}
-
-// getMovieDetail(35694766)
+};
 
 export default async function handler(request, response) {
-  const summary = await getMovieDetail(request.query.movieId);
   response.setHeader('Access-Control-Allow-Origin', '*');
-  return response.status(200).json({
-    summary: summary,
-  });
+  try {
+    const summary = await getMovieDetail(request.query.movieId);
+    return response.status(200).json({
+      summary: summary,
+    });
+  } catch (error) {
+    console.error(error);
+    return response.status(500).json({ error: 'Failed to fetch movie detail' });
+  }
 }
