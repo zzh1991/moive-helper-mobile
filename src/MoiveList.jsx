@@ -259,6 +259,9 @@ class MovieList extends React.Component {
                         <strong>演员：</strong>{Array.isArray(movie.casts) ? movie.casts.join(' / ') : movie.casts}
                       </div>
                       <div style={{ marginBottom: '8px' }}>
+                        <strong>年份：</strong>{movie.movieYear || '未知'}
+                      </div>
+                      <div style={{ marginBottom: '8px' }}>
                         <strong>国家：</strong>{Array.isArray(movie.country) ? movie.country.join(' / ') : movie.country}
                       </div>
                       <div style={{ marginBottom: '8px' }}>
