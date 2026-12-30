@@ -175,7 +175,7 @@ class MovieList extends React.Component {
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
-                        width: '100%',
+                        flex: 1,
                         boxSizing: 'border-box',
                         minWidth: 0,
                         background: 'linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%)',
@@ -189,13 +189,13 @@ class MovieList extends React.Component {
                           alignItems: 'flex-start',
                           flex: 1,
                           minWidth: 0,
-                          overflow: 'hidden',
                           marginRight: '12px'
                         }}>
                           {/* 左侧装饰竖条 */}
                           <span style={{
                             width: '3px',
-                            height: '20px',
+                            alignSelf: 'stretch',
+                            minHeight: '20px',
                             background: 'linear-gradient(180deg, #1677ff 0%, #69c0ff 100%)',
                             borderRadius: '2px',
                             marginRight: '10px',
@@ -213,8 +213,11 @@ class MovieList extends React.Component {
                               flex: 1,
                               minWidth: 0,
                               overflow: 'hidden',
-                              textOverflow: 'ellipsis',
-                              whiteSpace: 'nowrap',
+                              display: '-webkit-box',
+                              WebkitLineClamp: 2,
+                              WebkitBoxOrient: 'vertical',
+                              wordBreak: 'break-all',
+                              lineHeight: 1.4,
                               textDecoration: 'none',
                               letterSpacing: '0.3px'
                             }}
@@ -229,8 +232,7 @@ class MovieList extends React.Component {
                           flexShrink: 0,
                           background: 'rgba(255, 149, 0, 0.08)',
                           padding: '4px 10px',
-                          borderRadius: '12px',
-                          marginRight: '28px'
+                          borderRadius: '12px'
                         }}>
                           <span style={{
                             color: '#ff9500',

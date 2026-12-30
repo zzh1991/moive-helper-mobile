@@ -40,3 +40,9 @@
 button {
   font-size: calc(10px + 2vmin);
 }
+
+/* 电影列表折叠面板：箭头不被压缩/裁剪 */
+.adm-collapse .adm-list-item-content-main { min-width: 0; padding: 0; }
+.adm-collapse .adm-list-item-content-extra { flex: none; padding-left: 8px; }
+.adm-collapse .adm-list-item-content-arrow { flex: none; font-size: 18px; margin-left: 4px; }
+.adm-collapse .adm-list-item-content { overflow: visible; }
