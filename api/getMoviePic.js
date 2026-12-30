@@ -26,8 +26,8 @@ export default async function handler(request, response) {
     }
 
     response.setHeader('Content-Type', poster.content_type || 'image/jpeg');
-    // HTTP 缓存：图片不常变化，缓存 1 天
-    response.setHeader('Cache-Control', 'public, max-age=86400, immutable');
+    // HTTP 缓存：图片不常变化，缓存 1 年（海报基本不变）
+    response.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
     return response.status(200).send(Buffer.from(poster.image_data));
   } catch (error) {
     console.error(error);
